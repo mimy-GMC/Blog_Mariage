@@ -159,7 +159,7 @@ Lors d'un **logout**, les tokens (access et refresh) sont insérés dans une col
     **Vérification :** Le middleware **AuthMiddleware** vérifie à chaque requête si le token fourni n'est pas dans la blacklist. Un token révoqué renvoie immédiatement une erreur **401 Token révoqué**.
 
 3. **Refresh Token Rotation**  
-Lors de l'appel à **/api/auth/refreshToken **:
+Lors de l'appel à **/api/auth/refreshToken**:
 
     - Le serveur vérifie que le refresh token n'est pas blacklisté.
 

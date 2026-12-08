@@ -44,13 +44,13 @@ export const updateNews = async (artId: string, newBlog: any) => {
 
 // Fonction pour supprimer un article.
 export const deleteNews = async (newId: string) => {
-  try {
-    await BlogRepository.deleteNews(newId); 
-    return { message: 'Article supprimé avec succès' };
-  }
-  catch (error) {
-    throw error;
-  }
+    try {
+        const deleted = await BlogRepository.deleteNews(newId);
+        if (!deleted) throw new Error('Article introuvable');
+        return { message: 'Article supprimé avec succès' };
+    } catch (error) {
+        throw error;
+    }
 }
 
 // Fonction pour recommander des articles similaires

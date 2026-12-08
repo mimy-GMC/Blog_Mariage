@@ -31,3 +31,11 @@ export const deleteComment = async (id: string) => {
         throw new Error('Erreur lors de la suppression du commentaire.');
     }
 }
+
+export const getCommentById = async (commentId: string) => {
+    try {
+        return await CommentRepository.getCommentById(commentId);
+    } catch (error) {
+        throw new Error('Erreur lors de la récupération du commentaire.');
+    }
+}

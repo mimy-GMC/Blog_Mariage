@@ -30,8 +30,15 @@ export const updateComment = async (req: Request, res: Response) => {
     if (!comment) return res.status(400).json({ message: 'comment est requis' });
 
     try {
+        const existing = await CommentService.getCommentById(req.params.id);
+        if (!existing) return res.status(404).json({ message: 'Commentaire introuvable' });
+
+        // Seul l'auteur (ou un admin) peut modifier
+        if (existing.userId.toString() !== req.user?.userId && !req.isAdmin) {
+            return res.status(403).json({ message: 'Action non autorisée' });
+        }
+
         const updatedComment = await CommentService.updateComment(req.params.id, { comment });
-        if (!updatedComment) return res.status(404).json({ message: 'Commentaire introuvable' });
         res.status(200).json(updatedComment);
     } catch (error) {
         res.status(500).json({ message: error instanceof Error ? error.message : String(error) });
@@ -40,8 +47,15 @@ export const updateComment = async (req: Request, res: Response) => {
 
 export const deleteComment = async (req: Request, res: Response) => {
     try {
-        const deleted = await CommentService.deleteComment(req.params.id);
-        if (!deleted) return res.status(404).json({ message: 'Commentaire introuvable' });
+        const existing = await CommentService.getCommentById(req.params.id);
+        if (!existing) return res.status(404).json({ message: 'Commentaire introuvable' });
+
+        // Seul l'auteur (ou un admin) peut supprimer
+        if (existing.userId.toString() !== req.user?.userId && !req.isAdmin) {
+            return res.status(403).json({ message: 'Action non autorisée' });
+        }
+
+        await CommentService.deleteComment(req.params.id);
         res.status(200).json({ message: 'Commentaire supprimé avec succès' });
     } catch (error) {
         res.status(500).json({ message: error instanceof Error ? error.message : String(error) });

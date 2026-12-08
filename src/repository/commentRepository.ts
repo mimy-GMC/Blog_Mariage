@@ -31,3 +31,11 @@ export const deleteComment = async (id: string) => {
         throw error;
     }
 }
+
+export const getCommentById = async (commentId: string) => {
+    try {
+        return await CommentModel.findById(commentId);
+    } catch (error) {
+        throw error;
+    }
+}

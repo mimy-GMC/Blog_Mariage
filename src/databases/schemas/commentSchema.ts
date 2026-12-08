@@ -1,19 +1,22 @@
 import mongoose from 'mongoose';
 
-// Définition du schéma du commentaire
-export const CommentSchema = new mongoose.Schema({
+export const CommentSchema = new mongoose.Schema(
+{
     userId: { 
         type: mongoose.Schema.Types.ObjectId, 
-        ref: 'Users', // Référence à la collection des utilisateurs
+        ref: 'Users',
         required: true
     },
     blogId: { 
         type: mongoose.Schema.Types.ObjectId, 
-        ref: 'Articles', // Référence à la collection des articles
+        ref: 'Article', 
         required: true
     },
     comment: { 
         type: String, 
         required: true 
     }
+},
+{
+    timestamps: true 
 });

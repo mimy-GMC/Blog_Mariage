@@ -55,3 +55,12 @@ export const hashPassword = (password: string) => {
 export const comparePassword = (password: string, hashedPassword: string) => {
     return bcrypt.compareSync(password, hashedPassword);
 };
+
+// Fonction pour extraire la date d'expiration d'un token (sans le vérifier)
+export const getTokenExpiry = (token: string): Date => {
+    const decoded = jwt.decode(token) as { exp?: number } | null;
+    if (!decoded?.exp) {
+        throw new Error('Token invalide ou sans expiration');
+    }
+    return new Date(decoded.exp * 1000);
+};

@@ -25,13 +25,21 @@ export const logout = async (token: string, refreshToken: string) => {
 }
 
 export const refreshToken = async (refreshToken: string) => {
+    // 1. Refuse un refresh token déjà révoqué
     if (await BlackListService.isRefreshTokenBlacklisted(refreshToken)) {
         throw new Error('Refresh token révoqué');
     }
+
+    // 2. Vérifie signature + expiration
     const rawPayload = await JwtUtil.verifyRefreshToken(refreshToken) as any;
     const { iat, exp, ...payload } = rawPayload;
 
+    // 3. Génère les nouveaux tokens
     const accessToken = JwtUtil.generateAccessToken(payload);
     const newRefreshToken = await JwtUtil.generateRefreshToken(payload);
+
+    // 4. Révoque l'ancien refresh token (rotation)
+    await BlackListService.addToBlacklist('', refreshToken);
+
     return { accessToken, refreshToken: newRefreshToken };
 }

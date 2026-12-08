@@ -13,13 +13,15 @@ export const login = async (req: Request, res: Response) => {
 }
 
 export const logout = async (req: Request, res: Response) => {
+    // Access token : toujours dans le header (vérifié par AuthMiddleware en amont)
     const token = (req.headers.authorization ?? '').replace('Bearer ', '');
-    const refreshToken = req.body.refreshToken ||
-        (typeof req.headers.refresh_token === 'string' ? req.headers.refresh_token.replace('Bearer ', '') : '');
+    // Refresh token : uniquement dans le body (cohérent partout)
+    const refreshToken = req.body.refreshToken;
 
     if (!token || !refreshToken) {
         return res.status(400).json({ message: 'Access token ou refresh token manquant' });
     }
+
     try {
         await AuthService.logout(token, refreshToken);
         res.status(200).json({ message: 'Déconnexion réussie' });
@@ -30,9 +32,11 @@ export const logout = async (req: Request, res: Response) => {
 }
 
 export const refreshToken = async (req: Request, res: Response) => {
-    const refreshToken = req.body.refreshToken ||
-        (typeof req.headers['refresh-token'] === 'string' ? (req.headers['refresh-token'] as string).replace('Bearer ', '') : '');
-    if (!refreshToken) return res.status(400).json({ message: 'Refresh token manquant' });
+    // Un seul endroit pour lire le refresh token : le body
+    const refreshToken = req.body.refreshToken;
+    if (!refreshToken) {
+        return res.status(400).json({ message: 'Refresh token manquant' });
+    }
 
     try {
         const userToken = await AuthService.refreshToken(refreshToken);

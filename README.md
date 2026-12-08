@@ -147,25 +147,25 @@ Le projet utilise un système JWT complet avec les spécificités suivantes :
 
 1. **Access et Refresh Tokens**  
 
-**Access Token :** Envoyé dans le header **Authorization: Bearer <token>**. Durée de vie courte (ex: 24h).
+    **Access Token :** Envoyé dans le header **Authorization: Bearer <token>**. Durée de vie courte (ex: 24h).
 
-**Refresh Token :** Utilisé pour obtenir un nouvel Access Token. Durée de vie longue (ex: 7 jours).
+    **Refresh Token :** Utilisé pour obtenir un nouvel Access Token. Durée de vie longue (ex: 7 jours).
 
 2. **Révocation (Blacklist MongoDB)**  
 Lors d'un **logout**, les tokens (access et refresh) sont insérés dans une collection MongoDB blacklists.
 
-**TTL Index :** MongoDB supprime automatiquement les tokens de la blacklist lorsque leur date d'expiration est atteinte, évitant de surcharger la base.
+    **TTL Index :** MongoDB supprime automatiquement les tokens de la blacklist lorsque leur date d'expiration est atteinte, évitant de surcharger la base.
 
-**Vérification :** Le middleware **AuthMiddleware** vérifie à chaque requête si le token fourni n'est pas dans la blacklist. Un token révoqué renvoie immédiatement une erreur **401 Token révoqué**.
+    **Vérification :** Le middleware **AuthMiddleware** vérifie à chaque requête si le token fourni n'est pas dans la blacklist. Un token révoqué renvoie immédiatement une erreur **401 Token révoqué**.
 
 3. **Refresh Token Rotation**  
 Lors de l'appel à **/api/auth/refreshToken **:
 
-- Le serveur vérifie que le refresh token n'est pas blacklisté.
+    - Le serveur vérifie que le refresh token n'est pas blacklisté.
 
-- Il génère une nouvelle paire de tokens.
+    - Il génère une nouvelle paire de tokens.
 
-- Il blackliste immédiatement l'ancien refresh token (sécurité anti-rejeu).
+    - Il blackliste immédiatement l'ancien refresh token (sécurité anti-rejeu).
 
 ---
 

@@ -71,54 +71,54 @@ JWT_REFRESH_EXPIRES_IN=7d
 
 Architecture en couches claire : Routes → Controllers → Services → Repositories → Models.
 
-src/
-├── configs/
-│   └── jwtConfig.ts
-├── controllers/
-│   ├── adminController.ts
-│   ├── authController.ts
-│   ├── blogController.ts
-│   ├── commentController.ts
-│   └── userController.ts
-├── databases/
-│   └── models/
-│       ├── adminModel.ts
-│       ├── blackListModel.ts
-│       ├── blogModel.ts
-│       ├── commentModel.ts
-│       └── userModel.ts
-├── middlewares/
-│   └── authMiddleware.ts
-├── repository/
-│   ├── adminRepository.ts
-│   ├── blogRepository.ts
-│   ├── commentRepository.ts
-│   └── userRepository.ts
-├── routes/
-│   ├── adminRoute.ts
-│   ├── authRoute.ts
-│   ├── blogRoute.ts
-│   ├── commentRoute.ts
-│   ├── indexRoute.ts
-│   └── userRoute.ts
-├── schemas/
-│   ├── adminSchema.ts
-│   ├── blackListSchema.ts
-│   ├── blogSchema.ts
-│   ├── commentSchema.ts
-│   └── userSchema.ts
-├── services/
-│   ├── adminService.ts
-│   ├── authService.ts
-│   ├── blackListService.ts
-│   ├── blogService.ts
-│   ├── commentService.ts
-│   └── userService.ts
-├── types/
-│   └── custom.d.ts
-├── utils/
-│   └── jwtUtil.ts
-└── server.ts
+src/  
+├── configs/  
+│   └── jwtConfig.ts  
+├── controllers/  
+│   ├── adminController.ts  
+│   ├── authController.ts  
+│   ├── blogController.ts  
+│   ├── commentController.ts  
+│   └── userController.ts  
+├── databases/  
+│   └── models/  
+│       ├── adminModel.ts  
+│       ├── blackListModel.ts  
+│       ├── blogModel.ts  
+│       ├── commentModel.ts  
+│       └── userModel.ts  
+├── middlewares/  
+│   └── authMiddleware.ts  
+├── repository/  
+│   ├── adminRepository.ts  
+│   ├── blogRepository.ts  
+│   ├── commentRepository.ts  
+│   └── userRepository.ts  
+├── routes/  
+│   ├── adminRoute.ts  
+│   ├── authRoute.ts  
+│   ├── blogRoute.ts  
+│   ├── commentRoute.ts  
+│   ├── indexRoute.ts  
+│   └── userRoute.ts  
+├── schemas/  
+│   ├── adminSchema.ts  
+│   ├── blackListSchema.ts  
+│   ├── blogSchema.ts  
+│   ├── commentSchema.ts  
+│   └── userSchema.ts  
+├── services/  
+│   ├── adminService.ts  
+│   ├── authService.ts  
+│   ├── blackListService.ts  
+│   ├── blogService.ts  
+│   ├── commentService.ts  
+│   └── userService.ts  
+├── types/  
+│   └── custom.d.ts  
+├── utils/  
+│   └── jwtUtil.ts  
+└── server.ts  
 
 ---
 
@@ -145,19 +145,20 @@ Base URL de l'API : http://localhost:3000/api
 
 Le projet utilise un système JWT complet avec les spécificités suivantes :
 
-1. **Access et Refresh Tokens**
+1. **Access et Refresh Tokens**  
+
 **Access Token :** Envoyé dans le header **Authorization: Bearer <token>**. Durée de vie courte (ex: 24h).
 
 **Refresh Token :** Utilisé pour obtenir un nouvel Access Token. Durée de vie longue (ex: 7 jours).
 
-2. **Révocation (Blacklist MongoDB)**
+2. **Révocation (Blacklist MongoDB)**  
 Lors d'un **logout**, les tokens (access et refresh) sont insérés dans une collection MongoDB blacklists.
 
 **TTL Index :** MongoDB supprime automatiquement les tokens de la blacklist lorsque leur date d'expiration est atteinte, évitant de surcharger la base.
 
 **Vérification :** Le middleware **AuthMiddleware** vérifie à chaque requête si le token fourni n'est pas dans la blacklist. Un token révoqué renvoie immédiatement une erreur **401 Token révoqué**.
 
-3. **Refresh Token Rotation**
+3. **Refresh Token Rotation**  
 Lors de l'appel à **/api/auth/refreshToken **:
 
 - Le serveur vérifie que le refresh token n'est pas blacklisté.
@@ -170,14 +171,14 @@ Lors de l'appel à **/api/auth/refreshToken **:
 
 ## Stack technique
 
-Technologie          --> Rôle
-Node.js	             --> Runtime
-Express	             --> Framework HTTP
-TypeScript	         --> Typage statique
-MongoDB + Mongoose	 --> Base de données NoSQL
-JSON Web Token (JWT) --> Authentification
-bcrypt	             --> Hashage de mot de passe
-dotenv	             --> Gestion des variables d'env
+Technologie          --> Rôle  
+Node.js	             --> Runtime  
+Express	             --> Framework HTTP  
+TypeScript	         --> Typage statique  
+MongoDB + Mongoose	 --> Base de données NoSQL  
+JSON Web Token (JWT) --> Authentification  
+bcrypt	             --> Hashage de mot de passe  
+dotenv	             --> Gestion des variables d'env  
 
 ---
 

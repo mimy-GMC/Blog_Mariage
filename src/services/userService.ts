@@ -1,41 +1,32 @@
-
 import * as UserRepository from '../repository/userRepository';
 import * as JwtUtil from '../utils/jwtUtil';
 
-
-// Fonction pour créer un utilisateur.
 export const createUser = async (user: any) => {
-    const ExistingMailUser = await UserRepository.findUserByEmail(user.email);
+    const existingMailUser = await UserRepository.findUserByEmail(user.email);
+    const existingUser = await UserRepository.findOne(user.username);
 
-    const ExistingUser = await UserRepository.findOne( user.username);
+    if (existingMailUser) throw new Error('Un utilisateur avec cet email existe déjà');
+    if (existingUser) throw new Error('Ce nom d\'utilisateur est déjà pris');
 
-    if (ExistingMailUser) throw new Error('utilisateur existe déjà');
-    if (ExistingUser) throw new Error ('Nom d\'utilisateur ou mot de passe incorrect'); 
-        
     user.password = JwtUtil.hashPassword(user.password);
     try {
-        const newUser = await UserRepository.createUser(user);
-        return newUser.save();
+        return await UserRepository.createUser(user);
     } catch (error) {
         throw error;
     }
 }
 
-// Fonction pour récupérer un utilisateur par son email.
 export const getUserByEmail = async (email: string) => {
     try {
-        const userMail = await UserRepository.findUserByEmail(email);
-        return userMail;
+        return await UserRepository.findUserByEmail(email);
     } catch (error) {
         throw error;
     }
 }
 
-// Fonction pour récupérer un utilisateur par son nom.
 export const getUserByName = async (username: string) => {
     try {
-        const userName = await UserRepository.findOne(username);
-        return userName;
+        return await UserRepository.findOne(username);
     } catch (error) {
         throw error;
     }

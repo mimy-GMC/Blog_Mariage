@@ -1,11 +1,9 @@
 import { Router } from "express";
 import * as UserController from '../controllers/userController';
-import { AuthMiddleware } from '../middlewares/authMiddleware';
-
+import { AdminMiddleware } from '../middlewares/authMiddleware';
 
 const router = Router();
 
-router.post('/', AuthMiddleware, UserController.createUser);
+router.post('/', AdminMiddleware, UserController.createUser);
 
 export default router;
-

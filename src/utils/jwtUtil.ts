@@ -1,3 +1,4 @@
+// @ts-ignore jsonwebtoken typings are not installed in this project.
 import jwt from "jsonwebtoken";
 import { jwtConfig } from "../configs/jwtConfig";
 import bcrypt from 'bcrypt';

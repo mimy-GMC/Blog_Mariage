@@ -2,40 +2,36 @@ import * as JwtUtil from '../utils/jwtUtil';
 import * as UserService from './userService';
 import * as BlackListService from './blackListService';
 
-export const login = async (email: string, password: any) => {
-    try {
-        const userLogin = await UserService.getUserByEmail(email);
-        if (!userLogin) throw new Error('Utilisateur est introuvable');
-    
-        const PasswordCorrect = JwtUtil.comparePassword(password, userLogin.password)
-        if (!PasswordCorrect) throw new Error('password est incorrect');
+export const login = async (email: string, password: string) => {
+    const userLogin = await UserService.getUserByEmail(email);
+    if (!userLogin) throw new Error('Utilisateur introuvable');
 
-        // Générer les tokens d'accès et de rafraîchissement
-        const accessToken = JwtUtil.generateAccessToken({ email: email });
-        const refreshToken = await JwtUtil.generateRefreshToken({ email: email });
-        return { accessToken, refreshToken };
-    }
-    catch (error) {
-      throw error;
-    }
+    const passwordCorrect = JwtUtil.comparePassword(password, userLogin.password);
+    if (!passwordCorrect) throw new Error('Mot de passe incorrect');
+
+    const payload = {
+        userId: userLogin._id.toString(),
+        email: userLogin.email,
+        role: userLogin.role
+    };
+
+    const accessToken = JwtUtil.generateAccessToken(payload);
+    const refreshToken = await JwtUtil.generateRefreshToken(payload);
+    return { accessToken, refreshToken };
 }
 
 export const logout = async (token: string, refreshToken: string) => {
-    try {
-        const addToken = await BlackListService.addToBlacklist(token, refreshToken);
-        return 'Token ajouté à la blackliste';
-    } catch (error) {
-        throw error;
-    }
+    return await BlackListService.addToBlacklist(token, refreshToken);
 }
 
 export const refreshToken = async (refreshToken: string) => {
-    try {
-        const payload = await JwtUtil.verifyRefreshToken(refreshToken);
-        const accessToken = JwtUtil.generateAccessToken(payload);
-        const newRefreshToken = await JwtUtil.generateRefreshToken(payload);
-        return { accessToken, refreshToken: newRefreshToken };
-    } catch (error) {
-        throw error;
+    if (await BlackListService.isRefreshTokenBlacklisted(refreshToken)) {
+        throw new Error('Refresh token révoqué');
     }
+    const rawPayload = await JwtUtil.verifyRefreshToken(refreshToken) as any;
+    const { iat, exp, ...payload } = rawPayload;
+
+    const accessToken = JwtUtil.generateAccessToken(payload);
+    const newRefreshToken = await JwtUtil.generateRefreshToken(payload);
+    return { accessToken, refreshToken: newRefreshToken };
 }

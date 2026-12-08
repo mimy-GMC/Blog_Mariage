@@ -1,27 +1,50 @@
+import { Request, Response, NextFunction } from 'express';
 import * as JwtUtils from '../utils/jwtUtil';
+import { AuthPayload } from '../types/custom';
 
-// Middleware pour vérifier l'authentification
-export const AuthMiddleware = async (req, res, next: Function) => {
-    try { 
-        const token = req.headers.authorization.replace('Bearer ', '');
-        if (!token) { 
-            return res.status(400).json({ message: 'Token d\'authentification manquant' });
+export const AuthMiddleware = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const authorization = req.headers.authorization;
+        if (!authorization) {
+            return res.status(401).json({ message: 'Token d\'authentification manquant' });
+        }
+        const token = authorization.replace('Bearer ', '');
+        if (!token) {
+            return res.status(401).json({ message: 'Token d\'authentification manquant' });
         }
 
         const decodedToken = JwtUtils.decodeAccessToken(token);
-        if (!decodedToken) return res.status(401).json({ message: 'Token d\'authentification invalide' });
+        if (!decodedToken || typeof decodedToken === 'string') {
+            return res.status(401).json({ message: 'Token d\'authentification invalide' });
+        }
 
-        // Vérifier si l'utilisateur a le rôle d'administrateur
-        if (decodedToken.role !== 'admin') {
+        req.user = decodedToken as unknown as AuthPayload;
+        req.isAdmin = (decodedToken as any).role === 'admin';
+        next();
+    } catch (error) {
+        return res.status(500).json({ message: 'Erreur lors de la vérification du token' });
+    }
+}
+
+export const AdminMiddleware = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const authorization = req.headers.authorization;
+        if (!authorization) return res.status(401).json({ message: 'Token d\'authentification manquant' });
+
+        const token = authorization.replace('Bearer ', '');
+        const decodedToken = JwtUtils.decodeAccessToken(token);
+        if (!decodedToken || typeof decodedToken === 'string') {
+            return res.status(401).json({ message: 'Token d\'authentification invalide' });
+        }
+
+        if ((decodedToken as any).role !== 'admin') {
             return res.status(403).json({ message: 'Accès refusé. Seuls les administrateurs peuvent effectuer cette action.' });
         }
 
-        req.user = decodedToken;
-        // Vérifie si l'utilisateur est administrateur
-        req.isAdmin = decodedToken.role === 'admin';
-
-        next(); 
+        req.user = decodedToken as unknown as AuthPayload;
+        req.isAdmin = true;
+        next();
     } catch (error) {
-        return res.status(500).json({ message: 'Erreur lors de la vérification du token d\'authentification' });
+        return res.status(500).json({ message: 'Erreur lors de la vérification du token' });
     }
 }

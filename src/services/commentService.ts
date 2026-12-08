@@ -1,7 +1,6 @@
-import * as CommentRepository  from '../repository/commentRepository';
+import * as CommentRepository from '../repository/commentRepository';
 
-// Fonction pour ajouter un commentaire.
-export const addComment = async (myComment: string) => {
+export const addComment = async (myComment: any) => {
     try {
         return await CommentRepository.addComment(myComment);
     } catch (error) {
@@ -9,17 +8,15 @@ export const addComment = async (myComment: string) => {
     }
 }
 
-// Fonction pour récupérer tous les commentaires d'un article
-export const getComment = async (IdComment: string) => {
+export const getComment = async (blogId: string) => {
     try {
-        return await CommentRepository.getComment(IdComment);
+        return await CommentRepository.getComment(blogId);
     } catch (error) {
-        throw new Error('Erreur lors de la récupération du commentaires.');
+        throw new Error('Erreur lors de la récupération des commentaires.');
     }
 }
 
-// Fonction pour modifier un commentaire existant.
-export const updateComment = async (commentId: string, newComment: string) => {
+export const updateComment = async (commentId: string, newComment: any) => {
     try {
         return await CommentRepository.updateComment(commentId, newComment);
     } catch (error) {
@@ -27,13 +24,10 @@ export const updateComment = async (commentId: string, newComment: string) => {
     }
 }
 
-// Fonction pour supprimer un commentaire
 export const deleteComment = async (id: string) => {
     try {
-       return await CommentRepository.deleteComment(id);
+        return await CommentRepository.deleteComment(id);
     } catch (error) {
         throw new Error('Erreur lors de la suppression du commentaire.');
     }
 }
-
-

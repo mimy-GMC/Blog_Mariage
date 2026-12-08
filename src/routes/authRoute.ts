@@ -4,16 +4,9 @@ import { AuthMiddleware } from '../middlewares/authMiddleware';
 
 const router = Router();
 
-/*                    Routage             */
-
-// Route pour la connexion
 router.post('/login', AuthController.login);
-
-// Route pour la deconnexion
-router.post('/logout', AuthMiddleware,  AuthController.logout);
-
-//Route pour le rafraîchissement
-router.post('/refreshToken', AuthMiddleware, AuthController.refreshToken);
+router.post('/logout', AuthMiddleware, AuthController.logout);
+// Le refresh token se fait SANS AuthMiddleware (il utilise le refresh token du corps)
+router.post('/refreshToken', AuthController.refreshToken);
 
 export default router;
-
